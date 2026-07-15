@@ -27,6 +27,53 @@
             margin-top: 0;
         }
 
+        .share-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border: 2px solid #667eea;
+        }
+
+        .share-section p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .share-link {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+            font-size: 13px;
+            transition: background 0.3s;
+            word-break: break-all;
+        }
+
+        .share-link:hover {
+            background: #764ba2;
+        }
+
+        .copy-btn {
+            padding: 8px 15px;
+            font-size: 12px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 5px;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #229954;
+        }
+
         .info {
             display: flex;
             justify-content: space-around;
@@ -121,10 +168,40 @@
             border-radius: 5px;
             transition: background 0.3s;
             font-size: 14px;
+            margin: 5px;
         }
 
         .github-link a:hover {
             background: #555;
+        }
+
+        .copy-notification {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .copy-notification.show {
+            display: block;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
         }
     </style>
 </head>
@@ -132,6 +209,20 @@
 
 <div class="container">
     <h1>🐍 Snake Game</h1>
+
+    <div class="share-section">
+        <p><strong>📤 Share with Friends!</strong></p>
+        <p>Copy and share this link:</p>
+        <div style="margin: 10px 0;">
+            <input type="text" id="shareLink" readonly style="width: 80%; padding: 8px; border: 1px solid #ddd; border-radius: 3px; font-size: 12px;">
+            <button class="copy-btn" onclick="copyLink()">Copy Link</button>
+        </div>
+        <p style="font-size: 12px; margin-top: 10px;">
+            <a href="#" onclick="shareOnTwitter(event)" style="color: #667eea; text-decoration: none;">🐦 Twitter</a> | 
+            <a href="#" onclick="shareOnFacebook(event)" style="color: #667eea; text-decoration: none;">📘 Facebook</a> | 
+            <a href="#" onclick="shareViaWhatsApp(event)" style="color: #667eea; text-decoration: none;">💬 WhatsApp</a>
+        </p>
+    </div>
 
     <div class="info">
         <div class="score-box">Score: <span id="score">0</span></div>
@@ -158,6 +249,8 @@
     </div>
 </div>
 
+<div class="copy-notification" id="copyNotification">✓ Link copied to clipboard!</div>
+
 <script>
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -166,6 +259,12 @@ const statusDisplay = document.getElementById("status");
 const gameOverMsg = document.getElementById("gameOverMsg");
 const startBtn = document.getElementById("startBtn");
 const pauseBtn = document.getElementById("pauseBtn");
+const shareLink = document.getElementById("shareLink");
+const copyNotification = document.getElementById("copyNotification");
+
+// Set the share link
+const gameURL = window.location.href;
+shareLink.value = gameURL;
 
 let snake = [{x:200,y:200}];
 let food = {x:100,y:100};
@@ -182,6 +281,37 @@ let gameLoopId = null;
 const GRID_SIZE = 20;
 const CANVAS_WIDTH = 400;
 const CANVAS_HEIGHT = 400;
+
+function copyLink() {
+    shareLink.select();
+    document.execCommand("copy");
+    
+    // Show notification
+    copyNotification.classList.add("show");
+    setTimeout(() => {
+        copyNotification.classList.remove("show");
+    }, 2000);
+}
+
+function shareOnTwitter(e) {
+    e.preventDefault();
+    const text = "Check out this amazing Snake Game! 🐍 Try it now:";
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(gameURL)}`;
+    window.open(url, "_blank", "width=550,height=420");
+}
+
+function shareOnFacebook(e) {
+    e.preventDefault();
+    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(gameURL)}`;
+    window.open(url, "_blank", "width=550,height=420");
+}
+
+function shareViaWhatsApp(e) {
+    e.preventDefault();
+    const text = `Check out this amazing Snake Game! 🐍 ${gameURL}`;
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+}
 
 document.addEventListener("keydown", changeDirection);
 
